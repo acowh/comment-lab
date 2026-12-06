@@ -1,0 +1,31 @@
+{% extends 'analysis_app/base.html' %}
+{% block content %}
+<section class="hero"><p class="eyebrow">COMMUNITY INSIGHTS</p><h1>댓글 속 의견을,<br><span>한눈에 읽다.</span></h1><p class="intro">관심 있는 회사를 검색하세요. 실시간 댓글을 수집하고<br>정제와 AI 증강을 거쳐 단계별로 비교합니다.</p></section>
+<section class="panel search-panel">
+  <h2>어떤 회사가 궁금하세요?</h2>
+  <form method="post" id="search-form">{% csrf_token %}
+    <label for="id_company">{{ form.company.label }}</label>
+    <div class="search-row">{{ form.company }}<button type="submit" id="submit-button">댓글 분석하기 <span aria-hidden="true">↗</span></button></div>
+    {{ form.company.errors }}
+    <label class="checkbox">{{ form.summarize }} {{ form.summarize.label }}</label>
+    <p class="muted">일부 이름으로 검색할 수 있습니다. 검색 결과의 첫 번째 종목을 선택하며, 최대 20개를 수집합니다.</p>
+  </form>
+  {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+  <div id="loading" class="loading" role="status" hidden>토스증권 검색 → 댓글 수집 → 정제 → AI 증강<br><small>분석 중입니다. 사이트 응답과 AI 처리에 따라 몇 분이 걸릴 수 있습니다.</small></div>
+</section>
+<section class="steps"><article><b>01</b><h3>실시간 수집</h3><p>지금 커뮤니티에 올라온<br>댓글을 가져옵니다.</p></article><article><b>02</b><h3>의미 있는 정제</h3><p>불필요한 문자와<br>부적절한 댓글을 걸러냅니다.</p></article><article><b>03</b><h3>AI로 표현 확장</h3><p>원문의 의미를 유지하며<br>다른 표현을 생성합니다.</p></article></section>
+<section class="history"><div class="section-heading"><h2>최근 분석</h2><span>저장된 결과</span></div>{% for item in history %}<a class="history-row" href="{% url 'detail' item.pk %}"><div><strong>{{ item.company }}</strong><small>{{ item.query }} 검색 · {{ item.stock_code }}</small></div><span>{{ item.original|length }}개 수집 · {{ item.created_at|date:'m.d H:i' }} →</span></a>{% empty %}<div class="empty">첫 번째 회사를 검색해 분석 기록을 만들어 보세요.</div>{% endfor %}</section>
+<script>
+document.getElementById('search-form').addEventListener('submit', function () {
+  if (!this.checkValidity()) return;
+  const button = document.getElementById('submit-button');
+  button.disabled = true; button.textContent = '분석 중…';
+  document.getElementById('loading').hidden = false;
+});
+window.addEventListener('pageshow', function () {
+  const button = document.getElementById('submit-button');
+  button.disabled = false; button.textContent = '댓글 분석하기 ↗';
+  document.getElementById('loading').hidden = true;
+});
+</script>
+{% endblock %}

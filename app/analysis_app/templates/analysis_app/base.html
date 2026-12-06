@@ -1,0 +1,14 @@
+{% load static %}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Comment Lab · 종목 댓글 분석{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'analysis_app/style.css' %}">
+</head>
+<body>
+  <header><a class="brand" href="{% url 'index' %}"><span class="logo">C</span> COMMENT LAB</a><span class="header-note">데이터 크롤링 프로젝트 · 05</span></header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>토스증권 커뮤니티 기반 · AI 생성 문장은 실제 게시된 댓글과 구분해 제공합니다.</footer>
+</body>
+</html>

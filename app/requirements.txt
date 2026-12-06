@@ -1,0 +1,4 @@
+Django==5.2.18
+selenium==4.51.0
+openai==3.36.0
+python-dotenv==1.2.4

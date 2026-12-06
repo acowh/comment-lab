@@ -1,0 +1,13 @@
+{% extends 'analysis_app/base.html' %}
+{% block title %}{{ result.company }} 분석 · Comment Lab{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'index' %}">← 다른 회사 분석하기</a>
+<section class="result-heading"><p class="eyebrow">ANALYSIS REPORT · {{ result.stock_code }}</p><h1>{{ result.company }}</h1><p class="muted">검색어 “{{ result.query }}” · {{ result.created_at|date:'Y년 m월 d일 H:i' }} 수집</p></section>
+{% if result.warning %}<div class="notice" role="status">{{ result.warning }}</div>{% endif %}
+<section class="stats"><article><span>원본 댓글</span><strong>{{ result.original|length }}<small>개</small></strong></article><article><span>정제 완료</span><strong>{{ result.cleaned|length }}<small>개</small></strong></article><article><span>AI 증강</span><strong>{{ result.augmented|length }}<small>개</small></strong></article><article><span>제외된 댓글</span><strong>{{ result.removed|length }}<small>개</small></strong></article></section>
+{% if result.summary %}<section class="summary panel"><p class="eyebrow">AI SUMMARY</p><h2>커뮤니티는 이런 이야기를 해요</h2><p>{{ result.summary|linebreaksbr }}</p><small class="muted">수집한 댓글의 의견을 AI가 요약한 내용입니다.</small></section>{% endif %}
+<section><div class="section-heading"><h2>단계별 댓글 비교</h2><span>원본의 순서와 연결 관계를 보존합니다</span></div><div class="table-wrap"><table><thead><tr><th>원본 댓글</th><th>정제된 댓글</th><th>AI 생성 · 증강 댓글</th></tr></thead><tbody>{% for row in result.records %}<tr><td><small class="row-number">#{{ row.index|add:'1' }}</small>{{ row.original }}</td><td>{{ row.cleaned }}</td><td class="generated">{{ row.augmented }}</td></tr>{% empty %}<tr><td colspan="3">전처리 후 남은 댓글이 없습니다. 아래에서 원본과 제외 사유를 확인하세요.</td></tr>{% endfor %}</tbody></table></div></section>
+<details class="panel"><summary>수집 원본 전체 보기 · {{ result.original|length }}개</summary><ol>{% for text in result.original %}<li>{{ text }}</li>{% endfor %}</ol></details>
+<details class="panel"><summary>제외된 댓글과 사유 · {{ result.removed|length }}개</summary>{% for row in result.removed %}<div class="removed"><p>#{{ row.index|add:'1' }} {{ row.text }}</p><small>{{ row.reason }}</small></div>{% empty %}<p class="muted">제외된 댓글이 없습니다.</p>{% endfor %}</details>
+<details class="panel"><summary>길이 필터 및 IQR 통계</summary><p>적용 기준: 정제 후 5~76자. IQR은 참고 통계로 저장하며 추가 제거에 사용하지 않습니다.</p><dl><dt>Q1 / Q3</dt><dd>{{ result.iqr.q1|default_if_none:'계산 불가' }} / {{ result.iqr.q3|default_if_none:'계산 불가' }}</dd><dt>IQR</dt><dd>{{ result.iqr.iqr|default_if_none:'계산 불가' }}</dd><dt>참고 하한 / 상한</dt><dd>{{ result.iqr.lower }} / {{ result.iqr.upper }}</dd></dl></details>
+{% endblock %}
